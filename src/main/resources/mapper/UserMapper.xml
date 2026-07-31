@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.lanjing.shaveriot.smartshaver.mapper.UserMapper">
+
+    <resultMap id="BaseResultMap" type="org.lanjing.shaveriot.smartshaver.entity.User">
+        <id property="id" column="id" jdbcType="BIGINT"/>
+        <result property="openid" column="openid" jdbcType="VARCHAR"/>
+        <result property="name" column="name" jdbcType="VARCHAR"/>
+        <result property="avatar" column="avatar" jdbcType="VARCHAR"/>
+        <result property="password" column="password" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, openid, name, avatar, password, create_time, update_time
+    </sql>
+
+    <select id="selectByOpenid" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM user
+        WHERE openid = #{openid}
+    </select>
+
+    <update id="updateByOpenid" parameterType="org.lanjing.shaveriot.smartshaver.entity.User">
+        UPDATE user
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+            <if test="password != null">password = #{password},</if>
+            update_time = NOW(),
+        </set>
+        WHERE openid = #{openid}
+    </update>
+
+</mapper>

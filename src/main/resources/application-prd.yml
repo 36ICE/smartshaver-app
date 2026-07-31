@@ -1,0 +1,16 @@
+# ====================================================================
+# 生产环境 profile
+# 用途：关闭 Swagger（避免暴露接口），INFO 日志。
+# 启用方式：SPRING_PROFILES_ACTIVE=prd
+# 数据库/JWT/微信凭证同样由环境变量驱动（见 application.yml）。
+# ====================================================================
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+logging:
+  level:
+    root: INFO
+    org.apache.ibatis: WARN

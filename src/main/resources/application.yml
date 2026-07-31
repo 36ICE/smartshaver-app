@@ -1,0 +1,74 @@
+# ====================================================================
+# 基础配置（所有环境共享）
+# 所有环境敏感值（数据库、JWT、微信凭证）全部走环境变量，带默认值。
+# profile 只负责差异化的少量配置（Swagger 开关、日志级别），见 application-dev/st/prd.yml。
+#
+# profile 说明：
+#   dev - 本地开发（IDEA 跑，连服务器库，写死配置免环境变量）
+#   st  - 联调环境（服务器 Docker 跑，连服务器库，Swagger 开）
+#   prd - 生产环境（Swagger 关，SQL 日志降级）
+# ====================================================================
+spring:
+  application:
+    name: smart-shaver
+  # 默认 profile：dev（本地开发）。部署时由 SPRING_PROFILES_ACTIVE 覆盖为 st/prd
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev-local}
+
+  datasource:
+    # 全环境变量驱动：容器/服务器/本地都靠环境变量适配
+    url: jdbc:mysql://${MYSQL_HOST:192.168.10.30}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:smartshaver}?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf8&useUnicode=true
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:123456}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+
+  # MyBatis（MyBatis-Plus 复用）
+  mybatis:
+    mapper-locations: classpath*:mapper/**/*.xml
+    type-aliases-package: org.lanjing.shaveriot.smartshaver.entity
+
+# JWT：生产环境务必通过环境变量覆盖 JWT_SECRET
+jwt:
+  secret: ${JWT_SECRET:vhD6L4YD1SCgKZaEN7CDJmFzYg2FtWwNoVb3DXzHqLM=}
+  expiration: ${JWT_EXPIRATION:604800000} # 默认 7 天（毫秒）
+
+# 微信小程序：留空自动进入 dev mock 模式；填了走真实微信
+wechat:
+  appid: ${WECHAT_APPID:}
+  secret: ${WECHAT_SECRET:}
+
+# 文件上传
+shaver:
+  upload:
+    dir: ${SHAVER_UPLOAD_DIR:./uploads}
+  url-prefix: /uploads
+  asset:
+    max-per-tab: 4
+  device:
+    max-per-user: 6
+
+# Swagger 默认开启（生产 profile 里关闭），具体见 application-dev/prd.yml
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  packages-to-scan: org.lanjing.shaveriot.smartshaver.controller
+
+logging:
+  file:
+    path: ${LOG_PATH:./logs}
+  level:
+    root: ${LOG_LEVEL:INFO}
+    org.apache.ibatis: DEBUG
+
+server:
+  port: ${SERVER_PORT:8080}

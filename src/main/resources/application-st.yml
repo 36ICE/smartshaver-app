@@ -1,0 +1,22 @@
+# ====================================================================
+# 联调环境 profile（st = staging）
+# 用途：部署到服务器 Docker，连服务器 MySQL，开启 Swagger 方便前端联调。
+# 启用方式：SPRING_PROFILES_ACTIVE=st
+#
+# 数据库等连接信息全部由 application.yml 的环境变量驱动。
+# 服务器/Docker 运行（连宿主 MySQL）：在 .env.server / docker-compose 里设好 MYSQL_*。
+# ====================================================================
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  packages-to-scan: org.lanjing.shaveriot.smartshaver.controller
+
+logging:
+  level:
+    root: INFO
+    org.apache.ibatis: DEBUG
